@@ -60,9 +60,9 @@ Todos los sensores conectados al bus I2C compartido a través de módulos I2C:
 | | GND | GND | Tierra |
 | | SDA | GPIO21 | I2C Data (compartido) |
 | | SCL | GPIO22 | I2C Clock (compartido) |
-| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R330Ω |
-| | LED Amarillo + | GPIO4 | Advertencia + R330Ω |
-| | LED Rojo + | GPIO5 | Alerta Crítica + R330Ω |
+| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R220Ω |
+| | LED Amarillo + | GPIO4 | Advertencia + R220Ω |
+| | LED Rojo + | GPIO5 | Alerta Crítica + R220Ω |
 | | Cátodos (-) | GND | Tierra común |
 
 ### Esquema de Conexiones
@@ -155,7 +155,7 @@ graph TB
 graph TD
     A[Leer Sensores] --> B[Procesar Datos]
     B --> C{¿Alerta?}
-    C -->|Sí| D[Activar Alarma]
+    C -->|Sí| D[Activar Alerta]
     C -->|No| E[Estado Normal]
     D --> F[Actualizar Tablero]
     E --> F
@@ -168,7 +168,7 @@ graph TD
 graph LR
     A[Sensores] --> B[ESP32]
     B --> C[Tablero Web]
-    B --> D[Alarma Local]
+    B --> D[Alerta Local]
 ```
 
 ### Diagrama de Secuencia del Sistema Completo
@@ -207,7 +207,7 @@ sequenceDiagram
             E->>L: Mostrar "Advertencia"
             E->>W: Push WebSocket (Advertencia)
         else Condición Crítica
-            E->>Led: Activar LED Rojo + Buzzer
+            E->>Led: Activar LED Rojo
             E->>L: Mostrar "¡ALERTA CRÍTICA!"
             E->>W: Push WebSocket (Alerta Crítica)
         end
@@ -228,7 +228,7 @@ graph TD
     B --> C{¿Condición Peligrosa?}
     C -->|Sí| D[ALERTA]
     C -->|No| E[Normal]
-    D --> F[LED Rojo + Sonido]
+    D --> F[LED Rojo]
     D --> G[Notificar Tablero]
     E --> H[LED Verde]
 ```
