@@ -155,7 +155,7 @@ graph TB
 graph TD
     A[Leer Sensores] --> B[Procesar Datos]
     B --> C{¿Alerta?}
-    C -->|Sí| D[Activar Alerta]
+    C -->|Sí| D[Activar Alarma]
     C -->|No| E[Estado Normal]
     D --> F[Actualizar Tablero]
     E --> F
@@ -168,7 +168,7 @@ graph TD
 graph LR
     A[Sensores] --> B[ESP32]
     B --> C[Tablero Web]
-    B --> D[Alerta Local]
+    B --> D[Alarma Local]
 ```
 
 ### Diagrama de Secuencia del Sistema Completo
@@ -331,6 +331,42 @@ graph TD
 3. **Escalabilidad**: Múltiples usuarios simultáneos
 4. **Estándar**: Compatibilidad universal con navegadores
 5. **Mantenimiento**: Actualizaciones y configuración remota
+
+## Simulación en Cisco Packet Tracer
+
+### Topología de Red Implementada
+
+La siguiente imagen muestra la topología de red simulada en Cisco Packet Tracer, donde se representa el sistema de monitoreo de deslizamientos:
+
+![topologia-packet-tracer](https://github.com/user-attachments/assets/45cfadc7-1b08-4f0d-807e-0e76a6c2334a)
+
+*Figura 1: Topología de red simulada mostrando la comunicación entre sensores (PC0-PC3), el gateway ESP32 (simulado por el router) y el servidor web embebido*
+
+### Configuración de Dispositivos
+
+En la simulación:
+- **PC0-PC3**: Representan los diferentes sensores I2C del sistema
+- **Router**: Simula el ESP32 actuando como gateway y punto de acceso Wi-Fi
+- **Switch**: Representa los puertos físicos y el bus de comunicación interno del ESP32
+- **Server**: Simula el servidor web embebido alojado en el ESP32
+
+### Pruebas de Conectividad
+
+Las siguientes capturas muestran las pruebas de conectividad realizadas entre los componentes del sistema:
+
+![PING](https://github.com/user-attachments/assets/62b8ee02-72e2-452e-a9a4-b043db94044f)
+
+
+*Figura 3: Pruebas de ping exitosas entre sensores y gateway, demostrando la conectividad completa del sistema*
+
+### Validación de la Arquitectura
+
+La simulación en Packet Tracer valida:
+- **Conectividad completa** entre todos los nodos del sistema
+- **Comunicación bidireccional** entre sensores y gateway
+- **Acceso exitoso** al servidor web desde dispositivos cliente
+- **Estabilidad de la red** con 0% de pérdida de paquetes
+- **Latencia mínima** en las comunicaciones
 
 ## Validación del Diseño
 
