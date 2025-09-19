@@ -357,7 +357,7 @@ Las siguientes capturas muestran las pruebas de conectividad realizadas entre lo
 ![PING](https://github.com/user-attachments/assets/62b8ee02-72e2-452e-a9a4-b043db94044f)
 
 
-*Figura 3: Pruebas de ping exitosas entre sensores y gateway, demostrando la conectividad completa del sistema*
+*Figura 2: Pruebas de ping exitosas entre sensores y gateway, demostrando la conectividad completa del sistema*
 
 ### Validación de la Arquitectura
 
