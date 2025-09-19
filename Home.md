@@ -60,9 +60,9 @@ Todos los sensores conectados al bus I2C compartido a través de módulos I2C:
 | | GND | GND | Tierra |
 | | SDA | GPIO21 | I2C Data (compartido) |
 | | SCL | GPIO22 | I2C Clock (compartido) |
-| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R220Ω |
-| | LED Amarillo + | GPIO4 | Advertencia + R220Ω |
-| | LED Rojo + | GPIO5 | Alerta Crítica + R220Ω |
+| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R330Ω |
+| | LED Amarillo + | GPIO4 | Advertencia + R330Ω |
+| | LED Rojo + | GPIO5 | Alerta Crítica + R330Ω |
 | | Cátodos (-) | GND | Tierra común |
 
 ### Esquema de Conexiones
