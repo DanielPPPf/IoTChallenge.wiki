@@ -171,6 +171,55 @@ graph LR
     B --> D[Alarma Local]
 ```
 
+### Diagrama de Secuencia del Sistema Completo
+
+```mermaid
+sequenceDiagram
+    participant S as Sensores I2C
+    participant E as ESP32
+    participant L as LCD Local
+    participant Led as LEDs
+    participant W as Cliente Web
+    
+    Note over S,W: Ciclo de Monitoreo Continuo
+    
+    loop Cada 500ms
+        E->>S: Solicitar datos MPU6050 (0x68)
+        S->>E: Aceleración + Giroscopio
+        
+        E->>S: Solicitar datos HW-080 (0x48)
+        S->>E: Humedad del suelo
+        
+        E->>S: Solicitar datos YL-83 (0x49)
+        S->>E: Intensidad de lluvia
+        
+        E->>S: Solicitar datos SW-420 (0x50)
+        S->>E: Vibración detectada
+        
+        E->>E: Procesar y fusionar datos
+        E->>E: Evaluar condición de alerta
+        
+        alt Condición Normal
+            E->>Led: Activar LED Verde
+            E->>L: Mostrar "Estado: Normal"
+        else Condición de Advertencia
+            E->>Led: Activar LED Amarillo
+            E->>L: Mostrar "Advertencia"
+            E->>W: Push WebSocket (Advertencia)
+        else Condición Crítica
+            E->>Led: Activar LED Rojo + Buzzer
+            E->>L: Mostrar "¡ALERTA CRÍTICA!"
+            E->>W: Push WebSocket (Alerta Crítica)
+        end
+    end
+    
+    Note over W: Acceso al Tablero de Control
+    W->>E: HTTP GET /tablero
+    E->>W: Página del tablero
+    W->>E: Establecer WebSocket
+    E->>W: Datos en tiempo real
+```
+
 ### Sistema de Alertas
 
 ```mermaid
