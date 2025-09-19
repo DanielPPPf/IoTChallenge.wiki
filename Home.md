@@ -1,21 +1,22 @@
-# Diseño de Conectividad IoT para Sistema de Detección de Deslizamientos - Arquitectura I2C Pura
+# Diseño de Conectividad IoT para Sistema de Detección de Deslizamientos - Arquitectura Híbrida
 
 ## Resumen General
 
-Esta wiki documenta el diseño alternativo del componente de conectividad para el sistema IoT de detección de deslizamientos de tierra en la región Sabana Centro-Cundinamarca. Esta solución implementa una **arquitectura centralizada con comunicación I2C** entre el ESP32 y todos los sensores, proporcionando monitoreo en tiempo real de la estabilidad de taludes y alertas a las autoridades mediante notificaciones in-situ y un tablero de control local.
+Esta wiki documenta el diseño del componente de conectividad para el sistema IoT de detección de deslizamientos de tierra en la región Sabana Centro-Cundinamarca. El sistema implementa una **arquitectura híbrida** combinando comunicación I2C para dispositivos inteligentes y ADC para módulos acondicionadores analógicos, proporcionando monitoreo en tiempo real de la estabilidad de taludes y alertas a las autoridades mediante notificaciones in-situ y un tablero de control local.
 
-## Arquitectura de Red I2C Pura
+## Arquitectura de Red Híbrida
 
 ### Diseño de Topología
-El sistema implementa una **arquitectura I2C centralizada** con dos niveles de comunicación:
-- **Nivel 1 (Sensores-Gateway)**: Comunicación I2C pura entre todos los sensores y ESP32
-- **Nivel 2 (Gateway-Usuarios)**: Comunicación Wi-Fi para acceso al tablero de control
+El sistema implementa una **arquitectura híbrida de comunicaciones** con dos tipos de conectividad:
+- **Nivel 1 (Dispositivos Inteligentes)**: Comunicación I2C para dispositivos con protocolos nativos
+- **Nivel 2 (Sensores Analógicos)**: Comunicación ADC para módulos acondicionadores analógicos
+- **Nivel 3 (Acceso de Usuario)**: Comunicación Wi-Fi para acceso al tablero de control
 
 Esta arquitectura proporciona:
-- Comunicación ultra-confiable para todos los datos de sensores
-- Bus único simplificado con protocolo estándar
-- Eliminación completa de conexiones analógicas/digitales directas
-- Acceso remoto flexible para autoridades municipales
+- Comunicación óptima según el tipo de dispositivo
+- Máxima precisión en la lectura de sensores analógicos
+- Flexibilidad para integrar diferentes tipos de hardware
+- Acceso remoto para autoridades municipales
 
 ### Componentes del Sistema
 
@@ -25,13 +26,17 @@ Esta arquitectura proporciona:
 - **Comunicación Externa**: Wi-Fi AP para tablero de control
 - **Dirección IP Wi-Fi**: 192.168.1.1 (Gateway/Router)
 
-#### 2. Red de Sensores I2C
-Todos los sensores conectados al bus I2C compartido a través de módulos I2C:
+#### 2. Red de Sensores Híbrida
+El sistema combina dos tipos de conectividad según el tipo de dispositivo:
+
+**Dispositivos I2C Nativos:**
 - **MPU6050 (Inclinación/Vibración)**: Dirección I2C 0x68
 - **LCD I2C (Display Local)**: Dirección I2C 0x27
-- **Módulo I2C para HW-080 (Humedad del Suelo)**: Dirección I2C 0x48
-- **Módulo I2C para YL-83 (Detección de Lluvia)**: Dirección I2C 0x49
-- **Módulo I2C para SW-420 (Vibración Digital)**: Dirección I2C 0x50
+
+**Módulos Acondicionadores Analógicos:**
+- **SW-420 (Vibración)**: GPIO23 (ADC2_CH2) - Pin AO del módulo
+- **HW-103 (Humedad del Suelo)**: GPIO25 (ADC2_CH8) - Pin AO del módulo  
+- **YL-83 (Detección de Lluvia)**: GPIO35 (ADC1_CH7) - Pin AO del módulo
 - **LEDs de Estado**: GPIO2 (Verde), GPIO4 (Amarillo), GPIO5 (Rojo)
 
 ## Configuración de Hardware
@@ -48,21 +53,18 @@ Todos los sensores conectados al bus I2C compartido a través de módulos I2C:
 | | GND | GND | Tierra |
 | | SDA | GPIO21 | I2C Data (compartido) |
 | | SCL | GPIO22 | I2C Clock (compartido) |
-| **Módulo I2C HW-080** | VCC | 3.3V | Alimentación |
+| **Módulo SW-420** | VCC | 3.3V | Alimentación |
 | | GND | GND | Tierra |
-| | SDA | GPIO21 | I2C Data (compartido) |
-| | SCL | GPIO22 | I2C Clock (compartido) |
-| **Módulo I2C YL-83** | VCC | 3.3V | Alimentación |
+| | AO | GPIO23 | ADC2_CH2 (Analógico) |
+| **Módulo HW-103** | VCC | 3.3V | Alimentación |
 | | GND | GND | Tierra |
-| | SDA | GPIO21 | I2C Data (compartido) |
-| | SCL | GPIO22 | I2C Clock (compartido) |
-| **Módulo I2C SW-420** | VCC | 3.3V | Alimentación |
+| | AO | GPIO25 | ADC2_CH8 (Analógico) |
+| **Módulo YL-83** | VCC | 3.3V | Alimentación |
 | | GND | GND | Tierra |
-| | SDA | GPIO21 | I2C Data (compartido) |
-| | SCL | GPIO22 | I2C Clock (compartido) |
-| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R220Ω |
-| | LED Amarillo + | GPIO4 | Advertencia + R220Ω |
-| | LED Rojo + | GPIO5 | Alerta Crítica + R220Ω |
+| | AO | GPIO35 | ADC1_CH7 (Analógico) |
+| **LEDs Indicadores** | LED Verde + | GPIO2 | Estado Normal + R330Ω |
+| | LED Amarillo + | GPIO4 | Advertencia + R330Ω |
+| | LED Rojo + | GPIO5 | Alerta Crítica + R330Ω |
 | | Cátodos (-) | GND | Tierra común |
 
 ### Esquema de Conexiones
@@ -70,32 +72,41 @@ Todos los sensores conectados al bus I2C compartido a través de módulos I2C:
 ```mermaid
 graph TB
     A[ESP32] --> B[Bus I2C]
-    A --> C[LEDs de Estado]
-    A --> D[Wi-Fi]
+    A --> C[ADC Inputs]
+    A --> D[LEDs de Estado]
+    A --> E[Wi-Fi]
     
-    B --> E[MPU6050<br/>0x68]
-    B --> F[LCD I2C<br/>0x27]
-    B --> G[Módulo HW-080<br/>0x48]
-    B --> H[Módulo YL-83<br/>0x49]
-    B --> I[Módulo SW-420<br/>0x50]
-    D --> J[Tablero Web]
+    B --> F[MPU6050<br/>0x68]
+    B --> G[LCD I2C<br/>0x27]
+    
+    C --> H[SW-420<br/>GPIO23/ADC2_CH2]
+    C --> I[HW-103<br/>GPIO25/ADC2_CH8]
+    C --> J[YL-83<br/>GPIO35/ADC1_CH7]
+    
+    E --> K[Tablero Web]
 ```
 
 ## Pila de Protocolos Híbrida
 
-### Comunicación Sensor-Gateway (Nivel 1)
+### Comunicación Dispositivos-Gateway (Nivel 1 y 2)
 
-#### I2C (Inter-Integrated Circuit) - Protocolo Único
+#### I2C (Inter-Integrated Circuit) - Para Dispositivos Inteligentes
 - **Velocidad**: 100 kHz (estándar) para máxima confiabilidad
-- **Direccionamiento**: 7-bit addressing para cada módulo sensor
-- **Topología**: Bus único con ESP32 como maestro único
-- **Distancia**: Hasta 3 metros con resistencias pull-up adecuadas
+- **Direccionamiento**: 7-bit addressing para dispositivos con protocolo I2C nativo
+- **Topología**: Bus compartido con ESP32 como maestro único
+- **Dispositivos**: MPU6050 y LCD I2C únicamente
 
-#### Módulos I2C para Sensores Analógicos
-- **Conversión A/D**: Cada módulo maneja la conversión analógica-digital internamente
-- **Protocolo Estándar**: Comunicación I2C uniforme para todos los sensores
-- **Direcciones Únicas**: Cada módulo con dirección I2C diferenciada
-- **Datos Digitales**: Eliminación completa de señales analógicas en el bus principal
+#### ADC (Analog-to-Digital Converter) - Para Módulos Acondicionadores
+- **Resolución**: 12-bit (0-4095) con calibración a mV
+- **Atenuación**: ADC_ATTEN_DB_11 para rango completo 0-3.3V
+- **Frecuencia de Muestreo**: 16 muestras promediadas por lectura
+- **Canales Utilizados**: ADC1_CH7, ADC2_CH2, ADC2_CH8
+
+#### Módulos Acondicionadores Analógicos
+- **Función**: Convierten señales físicas de sensores a voltajes legibles (0-3.3V)
+- **Pin AO**: Salida analógica variable conectada a ADC del ESP32
+- **Pin DO**: Salida digital opcional (no utilizada en esta implementación)
+- **Ventaja**: Proporcionan valores graduales en lugar de binarios
 
 ### Comunicación Gateway-Usuario (Nivel 2)
 
@@ -135,17 +146,18 @@ graph TB
 - **Uso Eficiente de GPIO**: Minimiza el número de pines requeridos
 - **Arquitectura Modular**: Fácil adición de nuevos sensores sin reconfiguración mayor
 
-### Comparación I2C vs. Comunicación Inalámbrica Individual
+### Comparación I2C vs. ADC para Diferentes Tipos de Dispositivos
 
-| Aspecto | I2C | Wi-Fi Individual |
-|---------|-----|------------------|
-| **Confiabilidad** | Alta (cableado directo) | Variable (dependiente de condiciones) |
-| **Latencia** | Muy Baja | Media-Alta |
-| **Consumo Energético** | Muy Bajo | Alto |
-| **Interferencias** | Inmune | Susceptible |
-| **Costo de Implementación** | Bajo | Alto |
-| **Complejidad de Instalación** | Baja | Alta |
-| **Facilidad de Mantenimiento** | Alta | Media |
+| Aspecto | I2C (Dispositivos Inteligentes) | ADC (Módulos Acondicionadores) |
+|---------|----------------------------------|--------------------------------|
+| **Tipo de Datos** | Digitales con protocolo | Analógicos graduales |
+| **Precisión** | Dependiente del dispositivo | 12-bit (4096 niveles) |
+| **Complejidad** | Alta (protocolos específicos) | Baja (lectura directa) |
+| **Información** | Rica (múltiples parámetros) | Específica (un valor por canal) |
+| **Cableado** | 2 cables para múltiples dispositivos | 1 cable por sensor |
+| **Procesamiento** | En el dispositivo | En el ESP32 |
+| **Velocidad** | Media (100 kHz) | Alta (MHz) |
+| **Idoneidad** | Sensores complejos (MPU6050) | Sensores simples (humedad, lluvia) |
 
 ## Diagramas de Flujo del Sistema
 
@@ -243,14 +255,18 @@ graph TD
 - **Subnet**: 192.168.1.0/24
 - **DHCP**: 192.168.1.100-192.168.1.200
 
-### Direcciones I2C de Dispositivos
-- **MPU6050**: 0x68 (Acelerómetro/Giroscopio para inclinación y vibración)
-- **LCD I2C**: 0x27 (Display local de 16x2 o 20x4 caracteres)
-- **Módulo HW-080**: 0x48 (Sensor de humedad del suelo con conversión A/D)
-- **Módulo YL-83**: 0x49 (Sensor de lluvia con conversión A/D)
-- **Módulo SW-420**: 0x50 (Sensor de vibración digital con interfaz I2C)
+### Configuración de Red y Direccionamiento
 
-### Configuración GPIO (Solo para LEDs)
+#### Dispositivos I2C
+- **MPU6050**: 0x68 (Acelerómetro/Giroscopio para inclinación)
+- **LCD I2C**: 0x27 (Display local de 16x2 o 20x4 caracteres)
+
+#### Configuración ADC
+- **Canal ADC1_CH7 (GPIO35)**: YL-83 - Sensor de lluvia
+- **Canal ADC2_CH2 (GPIO23)**: SW-420 - Sensor de vibración  
+- **Canal ADC2_CH8 (GPIO25)**: HW-103 - Sensor de humedad del suelo
+
+#### Configuración GPIO (Solo para LEDs)
 - **Salidas LED**:
   - GPIO2: LED Verde (Estado normal)
   - GPIO4: LED Amarillo (Advertencia)
@@ -314,16 +330,28 @@ graph TD
 - **Integridad**: Checksums para detectar corrupción
 - **Acceso**: Interfaz web sin credenciales públicas en código
 
-## Ventajas de la Arquitectura I2C Pura
+## Ventajas de la Arquitectura Híbrida I2C-ADC
 
-### Para Todos los Sensores (I2C)
-1. **Ultra-confiable**: Comunicación digital uniforme sin pérdidas
-2. **Protocolo Estándar**: Mismo método de comunicación para todos los dispositivos
-3. **Simplicidad de Cableado**: Solo 2 cables (SDA/SCL) para todos los sensores
-4. **Detección de Errores**: Acknowledgment automático en cada transacción
-5. **Direccionamiento Único**: Cada sensor identificado por dirección específica
-6. **Bajo Consumo**: Comunicación eficiente energéticamente
-7. **Inmunidad a Ruido**: Señales digitales resistentes a interferencias
+### Para Dispositivos I2C (MPU6050, LCD)
+1. **Comunicación nativa**: Aprovecha protocolos diseñados específicamente para cada dispositivo
+2. **Eficiencia de pines**: Un solo bus I2C para múltiples dispositivos inteligentes
+3. **Funcionalidad completa**: Acceso a todas las características avanzadas del dispositivo
+4. **Estabilidad probada**: Protocolos maduros y bien documentados
+
+### Para Módulos ADC (SW-420, HW-103, YL-83)
+1. **Precisión analógica**: 4096 niveles de resolución por sensor
+2. **Detección gradual**: Permite identificar estados intermedios de humedad/lluvia
+3. **Tiempo real**: Lectura directa sin overhead de protocolos complejos
+4. **Simplicidad**: Los módulos solo acondicionan, el ESP32 interpreta
+5. **Flexibilidad**: Fácil ajuste de umbrales por software
+6. **Robustez**: Menos puntos de fallo que protocolos digitales complejos
+
+### Para Acceso de Usuarios (Wi-Fi)
+1. **Flexibilidad**: Acceso desde múltiples dispositivos
+2. **Movilidad**: Inspección remota dentro del área
+3. **Escalabilidad**: Múltiples usuarios simultáneos
+4. **Estándar**: Compatibilidad universal con navegadores
+5. **Mantenimiento**: Actualizaciones y configuración remota
 
 ### Para Acceso de Usuarios (Wi-Fi)
 1. **Flexibilidad**: Acceso desde múltiples dispositivos
@@ -354,8 +382,7 @@ En la simulación:
 
 Las siguientes capturas muestran las pruebas de conectividad realizadas entre los componentes del sistema:
 
-![PING](https://github.com/user-attachments/assets/62b8ee02-72e2-452e-a9a4-b043db94044f)
-
+![Pruebas de Ping](https://github.com/user-attachments/assets/62b8ee02-72e2-452e-a9a4-b043db94044f)
 
 *Figura 2: Pruebas de ping exitosas entre sensores y gateway, demostrando la conectividad completa del sistema*
 
@@ -390,9 +417,11 @@ La simulación en Packet Tracer valida:
 
 ## Conclusión
 
-La arquitectura híbrida I2C-Wi-Fi proporciona la solución óptima para el sistema de detección de deslizamientos, combinando la ultra-confiabilidad de la comunicación cableada para sensores críticos con la flexibilidad del acceso inalámbrico para usuarios. Esta aproximación garantiza que las mediciones más importantes (inclinación, vibración, humedad, lluvia) sean capturadas y procesadas sin pérdidas, mientras mantiene la capacidad de acceso remoto y monitoreo en tiempo real requerida por las autoridades municipales.
+La arquitectura híbrida I2C-ADC proporciona la solución óptima para el sistema de detección de deslizamientos, combinando la robustez de la comunicación I2C para dispositivos inteligentes con la precisión analógica para módulos acondicionadores. Esta aproximación garantiza que los dispositivos complejos (MPU6050, LCD) utilicen sus protocolos nativos optimizados, mientras que los sensores de condición física (humedad, lluvia, vibración) proporcionan mediciones graduales y precisas a través de ADC.
 
-El uso del protocolo I2C para la comunicación con sensores elimina los puntos de fallo asociados con múltiples conexiones inalámbricas, reduce significativamente el consumo energético y proporciona tiempos de respuesta determinísticos esenciales para la detección temprana de condiciones peligrosas en taludes.
+El uso del protocolo I2C para dispositivos inteligentes aprovecha su funcionalidad completa, mientras que la lectura ADC de módulos acondicionadores proporciona la resolución analógica necesaria para detectar estados intermedios críticos para la detección temprana de condiciones peligrosas en taludes. Esta combinación ofrece tanto la eficiencia de comunicación como la precisión de medición requeridas por las autoridades municipales.
+
+La separación de responsabilidades entre I2C (para dispositivos inteligentes) y ADC (para acondicionamiento de señales) resulta en un sistema más robusto, mantenible y escalable que cualquier aproximación puramente digital o analógica.
 
 ## Referencias
 
