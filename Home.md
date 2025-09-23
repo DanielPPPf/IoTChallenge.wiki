@@ -538,12 +538,8 @@ else alert_level = 0;                        // NORMAL
 
 #### Software de Desarrollo
 - **Framework**: ESP-IDF v5.0+ (FreeRTOS nativo)
-- **Compilador**: Xtensa GCC para ESP32
 - **IDE**: VSCode con extensión ESP-IDF
 - **Arquitectura**: Archivo único main.c para desarrollo rápido
-- **Depuración**: Monitor serie a 115200 baudios
-
-**La versión v7 empieza aquí**
 
 ### Resultados de Validación
 
