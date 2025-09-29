@@ -977,7 +977,7 @@ El código fuente completo se encuentra implementado en un archivo principal:
 - **`CMakeLists.txt`**: Configuración de compilación ESP-IDF
 - **`sdkconfig`**: Configuración del proyecto ESP32
 
-### Anexo B: Manual de Instalación
+### Anexo B: Manual de Instalación (README)
 Guía paso a paso para replicar el sistema:
 1. **Configuración del entorno de desarrollo ESP-IDF v5.0+**
 2. **Compilación del proyecto monolítico**:
