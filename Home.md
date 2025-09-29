@@ -1006,4 +1006,5 @@ Video de máximo 5 minutos que demuestra:
 - **Demostración del sistema ISR** con eventos sísmicos en tiempo real
 - **Validación del timer automático** y reset de contadores
 
+### Video de funcionamiento: https://youtu.be/Dxqc3omk_LQ
 ---
