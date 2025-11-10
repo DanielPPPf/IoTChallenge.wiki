@@ -68,6 +68,10 @@ El diseño conceptual modular se mantiene como **separación lógica por seccion
 - **Disponibilidad**: 24/7 operación continua
 - **Desarrollo**: Deadline challenge requiere implementación pragmática
 
+### Evolución de la solución
+
+Si bien la primera versión del sistema se implementó de forma monolítica sobre el ESP32 para acelerar el desarrollo, en una segunda iteración se extendió la arquitectura hacia un esquema IoT de **3 capas** (Edge – Fog – Cloud) con el fin de mejorar la escalabilidad, el almacenamiento de datos y la visualización remota.
+
 ### ⚠️ Problema Crítico Identificado: Incompatibilidad ADC2 + Wi-Fi
 
 #### Descripción del Problema
