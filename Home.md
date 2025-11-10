@@ -730,6 +730,9 @@ if (vibration_count >= VIBRATION_COUNT_CRITICAL) {
 - **Alimentación**: Regulación 3.3V/5V según requerimientos de componentes
 - **Protección**: Diseño para instalación exterior con rating IP65
 
+### Dashboard local en el Edge
+Aunque los datos se envían al gateway y a la nube, el sistema mantiene un dashboard embebido en el ESP32 (servidor HTTP) para consultas rápidas dentro de la red local municipal: `http://192.168.4.1`.
+
 ## 4. Configuración Experimental, Resultados y Análisis
 
 ### Configuración del Entorno de Pruebas
