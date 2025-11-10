@@ -886,6 +886,13 @@ YL-83 (GPIO35/ADC1_CH7): Variable según condiciones ✅
 5. **Dashboard Técnico**: Indicadores específicos de ISR, timer y configuración
 6. **Logging Inteligente**: Detallado para eventos sísmicos, resumido para operación normal
 
+#### Problemas técnicos resueltos
+
+- **Errores de compilación en ESP-IDF**: se presentaron dependencias faltantes en los componentes `driver` y `json`; se ajustó el `CMakeLists.txt` y se instalaron los componentes requeridos.
+- **Funciones deprecadas al migrar a ESP-IDF v5.x**: se actualizaron las llamadas a las nuevas APIs para mantener compatibilidad con la versión más reciente del framework.
+- **Configuración de Mosquitto**: el broker en la Raspberry Pi no aceptaba conexiones externas; se modificó la configuración (`listener`, `allow_anonymous`, y bind de IP) para permitir la conexión del ESP32 y de los clientes de monitoreo.
+
+
 ### Retos Presentados Durante el Desarrollo
 
 #### Reto 1: Incompatibilidad de Hardware
