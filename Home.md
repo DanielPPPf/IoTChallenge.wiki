@@ -37,7 +37,7 @@ El diseño conceptual modular se mantiene como **separación lógica por seccion
 
 #### Restricciones Técnicas
 - **Hardware**: Microcontrolador ESP32 (NO Raspberry Pi)
-- **Comunicación**: Sin MQTT, servidor web embebido obligatorio
+- **Comunicación**: MQTT comunicado con gateway y servidor web embebido 
 - **Red**: Acceso al tablero restringido exclusivamente a WLAN de la Alcaldía
 - **Arquitectura**: Implementación monolítica por simplicidad de prototipo
 - **ISR**: Medición desde rutina de servicio de interrupción implementada para eventos sísmicos
