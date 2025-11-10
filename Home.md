@@ -87,6 +87,9 @@ Si bien la primera versión del sistema se implementó de forma monolítica sobr
 - **Broker Mosquitto MQTT** para recepción de los datos del ESP32.
 - Servicio/gateway en **Python** con almacenamiento local en **SQLite**.
 - **Lógica de fusión de sensores**: se requieren lecturas coincidentes de **2–3 sensores** para generar alertas y reducir falsos positivos.
+
+```mermaid
+
 graph TD
     A[Raspberry Pi - Gateway IoT]
 
@@ -99,6 +102,7 @@ graph TD
     A --> H[test_complete.py]
     A --> I[view_database.py]
     A --> J[__pycache__/]
+```
 
 - **Sincronización automática con la nube** cuando hay conectividad.
 
@@ -1059,5 +1063,5 @@ Video de máximo 5 minutos que demuestra:
 - **Demostración del sistema ISR** con eventos sísmicos en tiempo real
 - **Validación del timer automático** y reset de contadores
 
-### Video de funcionamiento: https://youtu.be/Dxqc3omk_LQ
+### Video de funcionamiento: https://youtu.be/iKVt9Wg_h2w?si=sp3_hO7Rj-Ycd6dG
 ---
