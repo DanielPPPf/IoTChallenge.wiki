@@ -87,17 +87,18 @@ Si bien la primera versión del sistema se implementó de forma monolítica sobr
 - **Broker Mosquitto MQTT** para recepción de los datos del ESP32.
 - Servicio/gateway en **Python** con almacenamiento local en **SQLite**.
 - **Lógica de fusión de sensores**: se requieren lecturas coincidentes de **2–3 sensores** para generar alertas y reducir falsos positivos.
-```mermaid
 graph TD
-    A[Raspberry Pi Gateway IoT] --> B[config.py<br/><i>Configuración MQTT, IP, rutas</i>]
-    A --> C[gateway.py<br/><i>Proceso principal: recibe MQTT, fusiona datos</i>]
-    A --> D[database.py<br/><i>CRUD sobre SQLite</i>]
-    A --> E[iot_gateway.db<br/><i>Base de datos local (producción)</i>]
-    A --> F[test_iot.db<br/><i>Base de datos de pruebas</i>]
-    A --> G[simular_esp32.py<br/><i>Simulador de datos del ESP32</i>]
-    A --> H[test_complete.py<br/><i>Pruebas de integración MQTT + DB</i>]
-    A --> I[view_database.py<br/><i>Visualizador de registros</i>]
-    A --> J[__pycache__/<br/><i>Archivos compilados de Python</i>]
+    A[Raspberry Pi - Gateway IoT]
+
+    A --> B[config.py]
+    A --> C[gateway.py]
+    A --> D[database.py]
+    A --> E[iot_gateway.db]
+    A --> F[test_iot.db]
+    A --> G[simular_esp32.py]
+    A --> H[test_complete.py]
+    A --> I[view_database.py]
+    A --> J[__pycache__/]
 
 - **Sincronización automática con la nube** cuando hay conectividad.
 
