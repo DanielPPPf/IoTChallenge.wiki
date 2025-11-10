@@ -68,9 +68,33 @@ El diseño conceptual modular se mantiene como **separación lógica por seccion
 - **Disponibilidad**: 24/7 operación continua
 - **Desarrollo**: Deadline challenge requiere implementación pragmática
 
-### Evolución de la solución
+#### Evolución de la solución
 
 Si bien la primera versión del sistema se implementó de forma monolítica sobre el ESP32 para acelerar el desarrollo, en una segunda iteración se extendió la arquitectura hacia un esquema IoT de **3 capas** (Edge – Fog – Cloud) con el fin de mejorar la escalabilidad, el almacenamiento de datos y la visualización remota.
+
+### Arquitectura IoT de 3 capas
+
+#### 1. Capa Edge (ESP32)
+- Sensores: **MPU6050** (inclinómetro), **HW-080** (humedad del suelo), **YL-83** (lluvia), **SW-420** (vibración).
+- Cliente **MQTT** publicando datos cada **5 segundos** al topic:  
+  `sensores/ESP32_TALUD_001/datos`
+- Modo dual WiFi:
+  - **AP**: `WLAN_Alcaldia_Monitoreo` → acceso al dashboard local.
+  - **Station**: `GRUPO5TALUDES` → comunicación con el gateway.
+- Dashboard web local disponible en: `http://192.168.4.1`
+
+#### 2. Capa Fog (Gateway en Raspberry Pi)
+- **Broker Mosquitto MQTT** para recepción de los datos del ESP32.
+- Servicio/gateway en **Python** con almacenamiento local en **SQLite**.
+- **Lógica de fusión de sensores**: se requieren lecturas coincidentes de **2–3 sensores** para generar alertas y reducir falsos positivos.
+- **Sincronización automática con la nube** cuando hay conectividad.
+
+#### 3. Capa Cloud (Ubidots)
+- Integración con **Ubidots** para:
+  - visualización remota,
+  - paneles de análisis,
+  - monitoreo histórico.
+
 
 ### ⚠️ Problema Crítico Identificado: Incompatibilidad ADC2 + Wi-Fi
 
