@@ -87,6 +87,18 @@ Si bien la primera versión del sistema se implementó de forma monolítica sobr
 - **Broker Mosquitto MQTT** para recepción de los datos del ESP32.
 - Servicio/gateway en **Python** con almacenamiento local en **SQLite**.
 - **Lógica de fusión de sensores**: se requieren lecturas coincidentes de **2–3 sensores** para generar alertas y reducir falsos positivos.
+```mermaid
+graph TD
+    A[Raspberry Pi Gateway IoT] --> B[config.py<br/><i>Configuración MQTT, IP, rutas</i>]
+    A --> C[gateway.py<br/><i>Proceso principal: recibe MQTT, fusiona datos</i>]
+    A --> D[database.py<br/><i>CRUD sobre SQLite</i>]
+    A --> E[iot_gateway.db<br/><i>Base de datos local (producción)</i>]
+    A --> F[test_iot.db<br/><i>Base de datos de pruebas</i>]
+    A --> G[simular_esp32.py<br/><i>Simulador de datos del ESP32</i>]
+    A --> H[test_complete.py<br/><i>Pruebas de integración MQTT + DB</i>]
+    A --> I[view_database.py<br/><i>Visualizador de registros</i>]
+    A --> J[__pycache__/<br/><i>Archivos compilados de Python</i>]
+
 - **Sincronización automática con la nube** cuando hay conectividad.
 
 #### 3. Capa Cloud (Ubidots)
@@ -914,7 +926,7 @@ YL-83 (GPIO35/ADC1_CH7): Variable según condiciones ✅
 **Lección aprendida**: La calibración empírica es crucial para sistemas de detección
 
 #### Reto 4: Optimización de Recursos
-**Problema**: Servidor web embebido consume memoria RAM significativa
+**Problema**: Servidor web embebido consume memoria RAM significativ
 **Impacto**: Necesidad de optimizar HTML y reducir stack sizes
 **Solución**: Minificación de código HTML/CSS/JS integrado en el archivo principal
 **Lección aprendida**: Considerar limitaciones de memoria desde el diseño inicial
@@ -966,6 +978,8 @@ YL-83 (GPIO35/ADC1_CH7): Variable según condiciones ✅
 3. **Comunicación satelital**: Backup para zonas sin cobertura Wi-Fi
 4. **Energía renovable**: Sistema fotovoltaico con baterías para autonomía energética
 5. **Estándares industriales**: Certificación IP67 y compatibilidad con protocolos industriales
+
+> La migración desde una implementación monolítica hacia una arquitectura de 3 capas (Edge–Fog–Cloud) demostró que el sistema puede escalar a múltiples nodos, almacenar datos de forma segura en el gateway y ofrecer analítica en la nube sin perder la capacidad de monitoreo local.
 
 ## 6. Referencias
 
